@@ -171,9 +171,9 @@ function Footer() {
         <FooterColumn>
           <h3>Services</h3>
 
-          <Link to="/transfers">Transfers</Link>
-          <Link to="/tours">Tours & Itineraries</Link>
-          <Link to="/experiences">Nature Experiences</Link>
+          <Link to="/services/transfers">Transfers</Link>
+          <Link to="/services/tours">Tours & Itineraries</Link>
+          <Link to="/services/experiences">Nature Experiences</Link>
         </FooterColumn>
 
         <FooterColumn>

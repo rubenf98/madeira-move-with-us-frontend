@@ -1,9 +1,12 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ServiceHeader from "../common/ServiceHeader";
 import { colors, SectionContainer } from "../../styles";
 import styled from "styled-components";
 import TransferForm from "./TransferForm";
 import Faq from "../common/Faq";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchTransfers } from "../../redux/redux-modules/transfer/actions";
+import TransferModalForm from "./TransferModalForm";
 
 const CustomTransferContainer = styled.section`
   display: flex;
@@ -30,6 +33,11 @@ const CustomTransferContainer = styled.section`
       box-shadow: 0px 16px 32px 0px rgba(0, 0, 0, 0.3);
       border-bottom-left-radius: 20px;
       border-bottom-right-radius: 20px;
+
+      h4 {
+        font-size: clamp(18px, 3vw, 28px);
+        margin: 5px 0px;
+      }
 
       .footer {
         display: flex;
@@ -128,124 +136,52 @@ const AirportTransferContainer = styled.section`
   }
 `;
 
-const airportTransfers = [
-  {
-    id: 1,
-    image: "/Rectangle 19.png",
-    title: "Aeroporto - Funchal",
-    price: 30,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. Maecenas vitae mattis tellus. Nullam quis imperdiet augue. Vestibulum auctor ornare leo, non suscipit magna interdum eu. ",
-  },
-  {
-    id: 2,
-    image: "/Rectangle 19.png",
-    title: "Aeroporto - Funchal",
-    price: 30,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. Maecenas vitae mattis tellus. Nullam quis imperdiet augue. Vestibulum auctor ornare leo, non suscipit magna interdum eu. ",
-  },
-];
-
-const customTransfers = [
-  {
-    id: 1,
-    image: "/Rectangle 19.png",
-    title: "Aeroporto - Funchal",
-    price: 30,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. Maecenas vitae mattis tellus. Nullam quis imperdiet augue. Vestibulum auctor ornare leo, non suscipit magna interdum eu. ",
-  },
-  {
-    id: 2,
-    image: "/Rectangle 19.png",
-    title: "Aeroporto - Funchal",
-    price: 30,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. Maecenas vitae mattis tellus. Nullam quis imperdiet augue. Vestibulum auctor ornare leo, non suscipit magna interdum eu. ",
-  },
-  {
-    id: 3,
-    image: "/Rectangle 19.png",
-    title: "Aeroporto - Funchal",
-    price: 30,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. Maecenas vitae mattis tellus. Nullam quis imperdiet augue. Vestibulum auctor ornare leo, non suscipit magna interdum eu. ",
-  },
-  {
-    id: 4,
-    image: "/Rectangle 19.png",
-    title: "Aeroporto - Funchal",
-    price: 30,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. Maecenas vitae mattis tellus. Nullam quis imperdiet augue. Vestibulum auctor ornare leo, non suscipit magna interdum eu. ",
-  },
-];
-
 function Transfers() {
+  const dispatch = useDispatch();
+  const transfers = useSelector((state) => state.transfer.data);
+  const [openModal, setOpenModal] = useState({ id: null });
+
+  useEffect(() => {
+    dispatch(fetchTransfers());
+  }, [dispatch]);
+
   return (
     <div>
+      <TransferModalForm setOpenModal={setOpenModal} current={openModal} />
       <ServiceHeader
         images={[
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
+          "/header/quinta_lorde.jpg",
+          "/header/sao_vicente.jpg",
+          "/header/coastline.jpg",
+          "/header/sao_lourenco.jpg",
         ]}
       />
 
       <SectionContainer style={{ marginTop: "50px" }}>
         <AirportTransferContainer>
           <h2>Airport Transfers for every occasion</h2>
-          {airportTransfers.map((transfer) => (
-            <div className="transfer-container" id={transfer.id}>
-              <img
-                className="main-image"
-                src={transfer.image}
-                alt={transfer.title}
-              />
-              <div className="content">
-                <div className="header">
-                  <div className="flex">
-                    <h4>{transfer.title}</h4>
-                    <img src="/icons/switch.svg" alt="switch" />
+          {transfers
+            .filter((transfer) => transfer.type === "airport")
+            .map((transfer) => (
+              <div className="transfer-container" id={transfer.id}>
+                <img
+                  className="main-image"
+                  src={transfer.image}
+                  alt={transfer.name}
+                />
+                <div className="content">
+                  <div className="header">
+                    <div className="flex">
+                      <h4>{transfer.name}</h4>
+                      <img src="/icons/switch.svg" alt="switch" />
+                    </div>
+                    <div className="price">
+                      <span>from</span>
+                      {transfer.base_price}€
+                    </div>
                   </div>
-                  <div className="price">
-                    <span>from</span>
-                    {transfer.price}€
-                  </div>
-                </div>
-                <p>{transfer.description}</p>
-                <button>
-                  <img
-                    className="arrow"
-                    src="/icons/primary_arrow.svg"
-                    alt="arrow"
-                  />
-                </button>
-              </div>
-            </div>
-          ))}
-        </AirportTransferContainer>
-
-        <h2>Transfers with Incomparable flexibility</h2>
-        <CustomTransferContainer>
-          {customTransfers.map((transfer) => (
-            <div className="transfer-container" id={transfer.id}>
-              <img
-                className="main-image"
-                src={transfer.image}
-                alt={transfer.title}
-              />
-              <div className="content">
-                <h4>{transfer.title}</h4>
-                <p>{transfer.description}</p>
-                <div className="footer">
-                  <div className="price">
-                    <span>from</span>
-                    {transfer.price}€
-                  </div>
-                  <button>
+                  <p>{transfer.description}</p>
+                  <button onClick={() => setOpenModal(transfer)}>
                     <img
                       className="arrow"
                       src="/icons/primary_arrow.svg"
@@ -254,8 +190,39 @@ function Transfers() {
                   </button>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+        </AirportTransferContainer>
+
+        <h2>Transfers with Incomparable flexibility</h2>
+        <CustomTransferContainer>
+          {transfers
+            .filter((transfer) => transfer.type != "airport")
+            .map((transfer) => (
+              <div className="transfer-container" id={transfer.id}>
+                <img
+                  className="main-image"
+                  src={transfer.image}
+                  alt={transfer.name}
+                />
+                <div className="content">
+                  <h4>{transfer.name}</h4>
+                  <p>{transfer.description}</p>
+                  <div className="footer">
+                    <div className="price">
+                      <span>from</span>
+                      {transfer.base_price}€
+                    </div>
+                    <button onClick={() => setOpenModal(transfer)}>
+                      <img
+                        className="arrow"
+                        src="/icons/primary_arrow.svg"
+                        alt="arrow"
+                      />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
         </CustomTransferContainer>
 
         <TransferForm />

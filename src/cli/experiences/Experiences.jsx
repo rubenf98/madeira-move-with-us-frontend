@@ -90,10 +90,10 @@ function Experiences() {
     <div>
       <ServiceHeader
         images={[
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
+          "/header/quinta_lorde.jpg",
+          "/header/sao_vicente.jpg",
+          "/header/coastline.jpg",
+          "/header/sao_lourenco.jpg",
         ]}
       />
 

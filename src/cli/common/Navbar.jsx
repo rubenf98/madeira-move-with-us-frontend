@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, matchPath } from "react-router-dom";
 import styled from "styled-components";
 import { PrimaryButton } from "../../styles";
 // import logo from "../assets/logo.svg";
@@ -85,9 +85,25 @@ const BREADCRUMB_DICTIONARY = {
     labels: ["Services", "Tours"],
     to: ["/#services", "/services/tours"],
   },
+  "/services/tours/:id": {
+    labels: ["Services", "Tours", "Tour"],
+    to: ["/#services", "/services/tours", "/services/tours/:id"],
+  },
   "/services/transfers": {
     labels: ["Services", "Transfers"],
     to: ["/#services", "/services/transfers"],
+  },
+  "/services/transfers/:id": {
+    labels: ["Services", "Transfers", "Transfer"],
+    to: ["/#services", "/services/transfers", "/services/transfers/:id"],
+  },
+  "/services/experiences": {
+    labels: ["Services", "Experiences"],
+    to: ["/#services", "/services/experiences"],
+  },
+  "/services/experiences/:id": {
+    labels: ["Services", "Experiences", "Experience"],
+    to: ["/#services", "/services/experiences", "/services/experiences/:id"],
   },
   "/contact": {
     labels: ["Contact"],
@@ -97,7 +113,12 @@ const BREADCRUMB_DICTIONARY = {
 
 function Navbar() {
   const location = useLocation();
-  const breadcrumbs = BREADCRUMB_DICTIONARY[location.pathname] || {
+
+  const matchedPath = Object.keys(BREADCRUMB_DICTIONARY).find((path) =>
+    matchPath({ path, end: true }, location.pathname),
+  );
+
+  const breadcrumbs = BREADCRUMB_DICTIONARY[matchedPath] ?? {
     labels: [],
     to: [],
   };
@@ -112,7 +133,9 @@ function Navbar() {
 
         <div className="links">
           <Link to="/about">About Us</Link>
-          <Link to="/#services">Services</Link>
+          <Link to="/services/transfers">transfers</Link>
+          <Link to="/services/tours">tours</Link>
+          <Link to="/services/experiences">experiences</Link>
           <Link to="/contact">CONTACT</Link>
         </div>
         <PrimaryButton>

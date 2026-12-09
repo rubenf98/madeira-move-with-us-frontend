@@ -1,21 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ServiceHeader from "../common/ServiceHeader";
 import { colors, SectionContainer } from "../../styles";
 import styled from "styled-components";
 import Faq from "../common/Faq";
 import Reviews from "../homepage/Reviews";
 import CustomTourModal from "./CustomTourModal";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchTours } from "../../redux/redux-modules/tour/actions";
+import { Link } from "react-router-dom";
 
 const ToursContainer = styled.section`
   display: flex;
   justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 50px;
   margin-top: 50px;
 
   .transfer-container {
-    width: calc(33% - 50px);
+    width: calc(33% - 29px);
     align-items: stretch;
-    flex: 1;
+    /* flex: 1; */
     display: flex;
     flex-direction: column;
 
@@ -35,6 +39,11 @@ const ToursContainer = styled.section`
       box-shadow: 0px 16px 32px 0px rgba(0, 0, 0, 0.3);
       border-bottom-left-radius: 20px;
       border-bottom-right-radius: 20px;
+
+      h4 {
+        font-size: clamp(18px, 2vw, 28px);
+        margin: 10px 0px;
+      }
 
       .footer {
         display: flex;
@@ -67,35 +76,23 @@ const ToursContainer = styled.section`
   }
 `;
 
-const tours = [
-  {
-    id: 1,
-    image: "/Rectangle 19.png",
-    title: "Santana West Tour",
-    price: 150,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. ",
-  },
-  {
-    id: 2,
-    image: "/Rectangle 19.png",
-    title: "Porto Moniz East Tour",
-    price: 160,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. ",
-  },
-];
-
 function Tours() {
   const [openModal, setOpenModal] = useState(false);
+  const dispatch = useDispatch();
+  const tours = useSelector((state) => state.tour.data);
+
+  useEffect(() => {
+    dispatch(fetchTours());
+  }, [dispatch]);
+
   return (
     <div>
       <ServiceHeader
         images={[
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
-          "/Rectangle 19.png",
+          "/header/quinta_lorde.jpg",
+          "/header/sao_vicente.jpg",
+          "/header/coastline.jpg",
+          "/header/sao_lourenco.jpg",
         ]}
       />
 
@@ -109,48 +106,42 @@ function Tours() {
               <img
                 className="main-image"
                 src={transfer.image}
-                alt={transfer.title}
+                alt={transfer.name}
               />
               <div className="content">
-                <h4>{transfer.title}</h4>
+                <h4>{transfer.name}</h4>
                 <p>{transfer.description}</p>
                 <div className="footer">
-                  <div className="price">
-                    <span>from</span>
-                    {transfer.price}€
-                  </div>
-                  <button>
-                    <img
-                      className="arrow"
-                      src="/icons/primary_arrow.svg"
-                      alt="arrow"
-                    />
-                  </button>
+                  {!transfer.is_custom && (
+                    <div className="price">
+                      <span>from</span>
+                      {transfer.base_price}€
+                    </div>
+                  )}
+                  <div></div>
+                  {transfer.is_custom ? (
+                    <button onClick={() => setOpenModal(true)}>
+                      <img
+                        className="arrow"
+                        src="/icons/primary_arrow.svg"
+                        alt="arrow"
+                      />
+                    </button>
+                  ) : (
+                    <Link to={"/services/tours/" + transfer.id}>
+                      <button>
+                        <img
+                          className="arrow"
+                          src="/icons/primary_arrow.svg"
+                          alt="arrow"
+                        />
+                      </button>
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
           ))}
-          <div className="transfer-container">
-            <img className="main-image" src="/custom_tour.jpg" />
-            <div className="content">
-              <h4>Personalized Itinerary</h4>
-              <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et
-                massa mi. Lorem ipsum dolor sit amet, consectetur adipiscing
-                elit. Ut et massa mi.
-              </p>
-              <div className="footer">
-                <div className="price"></div>
-                <button onClick={() => setOpenModal(true)}>
-                  <img
-                    className="arrow"
-                    src="/icons/primary_arrow.svg"
-                    alt="arrow"
-                  />
-                </button>
-              </div>
-            </div>
-          </div>
         </ToursContainer>
 
         <Reviews />

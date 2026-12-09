@@ -78,7 +78,7 @@ function About() {
 
       <Faq />
 
-      <CallToAction />
+      <CallToAction isSection />
     </Container>
   );
 }

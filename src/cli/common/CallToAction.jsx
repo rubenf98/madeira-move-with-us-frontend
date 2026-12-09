@@ -4,14 +4,14 @@ import { colors, SectionContainer } from "../../styles";
 
 const Container = styled(SectionContainer)`
   background-image: url("/line_background.svg");
-  padding: 100px 0px 150px 0px;
+  padding: 100px 10px 150px 10px;
   box-sizing: border-box;
   border-radius: 40px;
 
   h3 {
     text-align: center;
     color: white;
-    font-size: clamp(26px, 3vw, 60px);
+    font-size: clamp(26px, 2vw, 60px);
     margin-bottom: 10px;
   }
 
@@ -20,6 +20,10 @@ const Container = styled(SectionContainer)`
     color: white;
     font-size: clamp(18px, 3vw, 30px);
     margin: 30px auto;
+  }
+
+  a {
+    color: white;
   }
 
   button {
@@ -47,12 +51,17 @@ const Container = styled(SectionContainer)`
   }
 `;
 
-function CallToAction() {
+function CallToAction({
+  isSection,
+  title = "Ready to roll?",
+  text = "Your adventure awaits",
+  callToAction = <button>Book now</button>,
+}) {
   return (
-    <Container>
-      <h3>Ready to roll?</h3>
-      <p>Your adventure awaits</p>
-      <button>Book now</button>
+    <Container style={{ margin: isSection ? "150px 0px" : "50px 0px" }}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {callToAction}
     </Container>
   );
 }

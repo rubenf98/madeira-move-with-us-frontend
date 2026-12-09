@@ -18,15 +18,9 @@ const Container = styled(SectionContainer)`
   position: relative;
   padding: 50px 0px 0px 0px;
   box-sizing: border-box;
-  .background {
-    position: absolute;
-    top: 0;
-    left: -1000px;
-    z-index: -1;
-    width: 300vw;
-    height: 100%;
-    background-color: ${colors.lightPrimary};
-  }
+  background-color: ${colors.lightPrimary};
+  box-shadow: 0 0 0 100vmax ${colors.lightPrimary};
+  clip-path: inset(0 -100vmax);
 `;
 
 const Contact = styled.div`
@@ -35,11 +29,12 @@ const Contact = styled.div`
   align-items: flex-end;
 
   h3 {
-    font-size: clamp(20px, 3vw, 30px);
+    font-size: clamp(20px, 3vw, 36px);
     margin-bottom: 5px;
   }
 
   p {
+    font-size: clamp(16px, 2vw, 22px);
     margin-bottom: 0px;
   }
 
@@ -68,7 +63,7 @@ const Contact = styled.div`
 `;
 
 export const FormContainer = styled.section`
-  margin-top: 100px;
+  margin-top: 80px;
   background-color: #f9faf5;
   padding: 50px;
   border-top-left-radius: 40px;
@@ -90,6 +85,7 @@ export const FormContainer = styled.section`
     }
   }
 `;
+
 const PhoneInput = ({ id, value = {}, onChange }) => {
   const [prefix, setPrefix] = useState("86");
   const [phone, setPhone] = useState("");
@@ -148,17 +144,11 @@ function TransferForm() {
 
   return (
     <Container>
-      <div className="background" />
-
       <Contact>
         <div>
           <h3>Other destinations?</h3>
           <p>Talk with us for custom transfers anywhere on the island</p>
         </div>
-        <PrimaryButton>
-          Book now
-          <img src="/icons/arrow.svg" alt="arrow"></img>
-        </PrimaryButton>
       </Contact>
 
       <FormContainer>
