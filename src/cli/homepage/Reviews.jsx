@@ -37,58 +37,34 @@ const ReviewsContainer = styled(Carousel)`
 
 const data = [
   {
-    image: "/transfers.png",
-    name: "Sarah Kathik",
-    title: "Lorem ipsum dolor sit",
+    image: "/reviews/review1.png",
+    name: "Amanda Vincent",
     comment:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Distinctio ut quod tenetur assumenda magnam commodi culpa officiis consectetur esse nobis modi minus, reprehenderit itaque reiciendis illum animi asperiores corporis odio!",
-    location: "Santorini, Greece",
-    rating: 4.6,
+      "Had the best adventures with Luis as our chauffeur around his beautiful island. answered lots of questions and gave us advice on what to do, giving us time to explore with no pressure. Really made our holiday and would highly recommend him",
+    rating: 5,
   },
   {
-    image: "/transfers.png",
-    name: "Sarah Kathik",
-    title: "Lorem ipsum dolor sit",
+    image: "/reviews/review2.png",
+    name: "Ray Skelly",
     comment:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Distinctio ut quod tenetur assumenda magnam commodi culpa officiis consectetur esse nobis modi minus, reprehenderit itaque reiciendis illum animi asperiores corporis odio!",
-    location: "Santorini, Greece",
-    rating: 4.6,
+      "A big shout out to our amazing taxi driver Luis. If you’re visiting the beautiful Island of Madeira and would like a great day out call Luis. He drove us around the Island showing us all the many places of interest, sharing his local knowledge and the interesting history of Madeira. His English was fantastic and he was able to answer our many questions. A genuinely lovely young man with a great sense of humour.  Made our holiday!! Ray & Pam ( Isle of Man)",
+    rating: 5,
   },
   {
-    image: "/transfers.png",
-    name: "Sarah Kathik",
-    title: "Lorem ipsum dolor sit",
+    image: "/reviews/review3.png",
+    name: "Anna Aumeistere",
     comment:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Distinctio ut quod tenetur assumenda magnam commodi culpa officiis consectetur esse nobis modi minus, reprehenderit itaque reiciendis illum animi asperiores corporis odio!",
-    location: "Santorini, Greece",
-    rating: 4.6,
+      "Our group of 5 had a great experience with this taxi service, especially with Diogo. We needed a bigger car for our group and that was not a problem. There was always something available, even of a short notice. We weren't confident enough to rent a car because of how steep and narrow the streets on Madeira can be. We were really glad we weren't the ones driving :D",
+
+    rating: 5,
   },
   {
-    image: "/transfers.png",
-    name: "Sarah Kathik",
-    title: "Lorem ipsum dolor sit",
+    image: "/reviews/review4.jpg",
+    name: "Juliana Chabo",
     comment:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Distinctio ut quod tenetur assumenda magnam commodi culpa officiis consectetur esse nobis modi minus, reprehenderit itaque reiciendis illum animi asperiores corporis odio!",
-    location: "Santorini, Greece",
-    rating: 4.6,
-  },
-  {
-    image: "/transfers.png",
-    name: "Sarah Kathik",
-    title: "Lorem ipsum dolor sit",
-    comment:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Distinctio ut quod tenetur assumenda magnam commodi culpa officiis consectetur esse nobis modi minus, reprehenderit itaque reiciendis illum animi asperiores corporis odio!",
-    location: "Santorini, Greece",
-    rating: 4.6,
-  },
-  {
-    image: "/transfers.png",
-    name: "Sarah Kathik",
-    title: "Lorem ipsum dolor sit",
-    comment:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Distinctio ut quod tenetur assumenda magnam commodi culpa officiis consectetur esse nobis modi minus, reprehenderit itaque reiciendis illum animi asperiores corporis odio!",
-    location: "Santorini, Greece",
-    rating: 4.6,
+      "Diogo was at my family's disposal. We were a group of 6 people and he took us to the best places in Madeira. Professional, punctual, friendly and very polite. 5 stars. I recommend him to anyone who wants to have an incredible experience like ours.",
+
+    rating: 5,
   },
 ];
 
@@ -174,10 +150,8 @@ function Reviews() {
                 <h3>{review.name}</h3>
               </div>
 
-              <h4>{review.title}</h4>
               <p>{review.comment}</p>
-              <p>Location: {review.location}</p>
-              <p>Rating: {review.rating} ★</p>
+              <p>★★★★★</p>
             </div>
           </div>
         ))}

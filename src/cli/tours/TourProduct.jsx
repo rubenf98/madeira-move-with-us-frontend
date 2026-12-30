@@ -2,6 +2,8 @@ import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { colors, SectionContainer } from "../../styles";
 import styled from "styled-components";
+import PhoneInput from "antd-phone-input";
+import dayjs from "dayjs";
 import ServiceHeader from "../common/ServiceHeader";
 import {
   Button,
@@ -9,18 +11,16 @@ import {
   Col,
   Form,
   Input,
-  Space,
+  message,
   Select,
-  InputNumber,
   DatePicker,
-  TimePicker,
 } from "antd";
-import PhoneInput from "../common/PhoneInput";
 import CallToAction from "../common/CallToAction";
 import { fetchTour } from "../../redux/redux-modules/tour/actions";
 import { useDispatch, useSelector } from "react-redux";
 import { text as en } from "../../assets/en/tour";
 import { text as pt } from "../../assets/pt/tour";
+import { createTourReservation } from "../../redux/redux-modules/reservation/actions";
 
 const translations = { en, pt };
 
@@ -81,6 +81,16 @@ const Container = styled(SectionContainer)`
           }
         }
       }
+
+      .availability-notice {
+        background-color: #fff7e6;
+        border: 1px solid #ffd591;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+        color: #874d00;
+        font-size: 14px;
+      }
     }
   }
 
@@ -96,6 +106,16 @@ const Container = styled(SectionContainer)`
       font-size: clamp(16px, 2vw, 18px);
     }
   }
+
+  @media (max-width: 900px) {
+    flex-direction: column;
+    gap: 30px;
+
+    .right-side,
+    .info-container {
+      width: 100%;
+    }
+  }
 `;
 
 function TourProduct() {
@@ -107,66 +127,103 @@ function TourProduct() {
 
   const passengers = Form.useWatch("passengers", form);
 
-  const applicablePrice = tour?.prices?.find(
-    (price) =>
-      passengers >= price.min_passengers && passengers <= price.max_passengers,
-  );
-
-  const pricePerPassenger = Number(applicablePrice?.price ?? 0);
-  const totalPrice = pricePerPassenger * (passengers ?? 0);
-
   const text = translations[language] ?? translations.en;
+
+  // Values 4 and 8 represent the passenger categories.
+  // Value 9 represents bookings with more than 8 passengers.
+  const applicablePrice =
+    passengers === 4 || passengers === 8
+      ? tour?.prices?.find(
+          (price) =>
+            passengers >= price.min_passengers &&
+            passengers <= price.max_passengers,
+        )
+      : null;
+
+  // Prices are already the total booking price, not a per-passenger price.
+  const totalPrice = applicablePrice ? Number(applicablePrice.price) : null;
+
+  const requiresAvailabilityCheck = Number(passengers) === 9;
 
   useEffect(() => {
     dispatch(fetchTour(id));
-  }, [id]);
+  }, [dispatch, id]);
 
-  const onFinish = (values) => {
-    console.log("Success:", values);
+  const onFinish = async (values) => {
+    const data = {
+      ...values,
+      activity_id: tour.activity_id,
+    };
+
+    try {
+      await dispatch(createTourReservation(data));
+
+      message.success("Reservation request submitted successfully!");
+      form.resetFields();
+
+      // TODO: Redirect to payment page when a price is available.
+    } catch (error) {
+      message.error(
+        error?.message || "Something went wrong. Please try again.",
+      );
+    }
   };
+
   const onFinishFailed = (errorInfo) => {
     console.log("Failed:", errorInfo);
   };
 
-  const timeOptions = (tour.is_full_day ? ["09:00"] : ["09:00", "14:00"]).map(
-    (time) => ({
-      label: time,
-      value: time,
-    }),
-  );
+  const timeOptions = (
+    tour.is_full_day
+      ? ["08:00", "09:00", "10:00"]
+      : ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00"]
+  ).map((time) => ({
+    label: time,
+    value: time,
+  }));
 
   return (
     <div>
       <ServiceHeader images={[tour.image]} />
+
       <Container>
         {tour.id && (
           <div className="info-container">
             <div>
               <h2>{tour.name}</h2>
-              <span>from {tour.base_price}€</span>/per person
+
+              <span>from {tour.base_price}€ / booking</span>
+
               <h3>{text.details.titles[0]}</h3>
               <p>{text.details[id].overview}</p>
+
               <h3>{text.details.titles[1]}</h3>
               <p>{text.details[id].highlights.sentence}</p>
+
               <ul>
                 {text.details[id].highlights.points.map((point, index) => (
-                  <li index={index}>{point}</li>
+                  <li key={index}>{point}</li>
                 ))}
               </ul>
+
               <h3>{text.details.titles[2]}</h3>
               <p>{text.details[id].itinerary}</p>
+
               <ul>
-                {tour.itinerary.map((place, index) => (
-                  <li index={index}>{place}</li>
+                {tour.itinerary?.map((place, index) => (
+                  <li key={index}>{place}</li>
                 ))}
               </ul>
+
               <h3>{text.details.titles[3]}</h3>
               <p>{text.details.additional_info[0]}</p>
+
               <ul>
                 <li>{text.details.additional_info_points[0]}</li>
                 <li>{text.details.additional_info_points[1]}</li>
                 <li>{text.details.additional_info_points[2]}</li>
               </ul>
+
               <p>{text.details.additional_info[1]}</p>
               <p>{text.details.additional_info[2]}</p>
               <p>{text.details.additional_info[3]}</p>
@@ -185,7 +242,6 @@ function TourProduct() {
               onFinishFailed={onFinishFailed}
               initialValues={{
                 phone: { prefix: "351" },
-                time: "09:00",
               }}
               variant="outlined"
               layout="vertical"
@@ -195,17 +251,24 @@ function TourProduct() {
                   <Form.Item
                     name="name"
                     rules={[
-                      { required: true, message: "Please input your name!" },
+                      {
+                        required: true,
+                        message: "Please input your name!",
+                      },
                     ]}
                   >
                     <Input size="large" placeholder={text.form.name} />
                   </Form.Item>
                 </Col>
+
                 <Col span={24}>
                   <Form.Item
                     name="email"
                     rules={[
-                      { required: true, message: "Please input your email!" },
+                      {
+                        required: true,
+                        message: "Please input your email!",
+                      },
                     ]}
                   >
                     <Input
@@ -215,6 +278,7 @@ function TourProduct() {
                     />
                   </Form.Item>
                 </Col>
+
                 <Col span={24}>
                   <Form.Item
                     name="phone"
@@ -225,7 +289,12 @@ function TourProduct() {
                       },
                     ]}
                   >
-                    <PhoneInput size="large" placeholder={text.form.phone} />
+                    <PhoneInput
+                      size="large"
+                      distinct={false}
+                      enableSearch
+                      placeholder={text.form.phone}
+                    />
                   </Form.Item>
                 </Col>
 
@@ -242,38 +311,72 @@ function TourProduct() {
                     <Input size="large" placeholder={text.form.address} />
                   </Form.Item>
                 </Col>
+
+                <Col span={24}>
+                  <Form.Item
+                    name="child_seats"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please inform us if you require child seats.",
+                      },
+                    ]}
+                  >
+                    <Select
+                      placeholder={text.form.child_seats}
+                      size="large"
+                      options={[
+                        { label: "Not required", value: 0 },
+                        { label: 1, value: 1 },
+                        { label: 2, value: 2 },
+                        { label: 3, value: 3 },
+                        { label: 4, value: 4 },
+                      ]}
+                      style={{ width: "100%" }}
+                    />
+                  </Form.Item>
+                </Col>
+
                 <Col span={24}>
                   <Form.Item
                     name="passengers"
                     rules={[
-                      { required: true, message: "Please input your name!" },
+                      {
+                        required: true,
+                        message: "Please select the number of passengers.",
+                      },
                     ]}
                   >
                     <Select
                       placeholder={text.form.passengers}
                       size="large"
                       options={[
-                        { label: 1, value: 1 },
-                        { label: 2, value: 2 },
-                        { label: 3, value: 3 },
-                        { label: 4, value: 4 },
-                        { label: 5, value: 5 },
-                        { label: 6, value: 6 },
-                        { label: 7, value: 7 },
-                        { label: 8, value: 8 },
+                        { label: "1–4", value: 4 },
+                        { label: "5–8", value: 8 },
+                        { label: "More than 8 passengers", value: 9 },
                       ]}
                       style={{ width: "100%" }}
                     />
                   </Form.Item>
                 </Col>
+
                 <Col span={12}>
                   <Form.Item
                     name="date"
                     rules={[
-                      { required: true, message: "Please input your name!" },
+                      {
+                        required: true,
+                        message: "Please select a date.",
+                      },
                     ]}
                   >
                     <DatePicker
+                      disabledDate={(current) => {
+                        if (!current) return false;
+
+                        // Disable today and every date before today.
+                        return !current.isAfter(dayjs(), "day");
+                      }}
                       size="large"
                       placeholder={text.form.date}
                       style={{ width: "100%" }}
@@ -285,7 +388,10 @@ function TourProduct() {
                   <Form.Item
                     name="time"
                     rules={[
-                      { required: true, message: "Please input your name!" },
+                      {
+                        required: true,
+                        message: "Please select a time.",
+                      },
                     ]}
                   >
                     <Select
@@ -303,26 +409,37 @@ function TourProduct() {
                   <h4>Price Summary</h4>
 
                   <div className="price-row">
-                    <span>Price per passenger</span>
-                    <span>{pricePerPassenger.toFixed(2)} €</span>
+                    <span>Passenger category</span>
+                    <span>{passengers === 4 ? "1–4" : "5–8"} passengers</span>
                   </div>
 
                   <div className="price-total">
-                    <span>Total</span>
+                    <span>Total booking price</span>
                     <strong>{totalPrice.toFixed(2)} €</strong>
                   </div>
                 </div>
               )}
 
+              {requiresAvailabilityCheck && (
+                <div className="availability-notice">
+                  <strong>Availability confirmation required</strong>
+                  <p>
+                    For groups of more than 8 passengers, availability and
+                    pricing must be confirmed by our team. We will contact you
+                    after receiving your request.
+                  </p>
+                </div>
+              )}
+
               <Row justify="end">
-                <Form.Item placeholder={null}>
-                  <button htmlType="submit">
+                <Form.Item>
+                  <Button htmlType="submit" type="text">
                     <img
                       className="arrow"
                       src="/icons/primary_arrow.svg"
-                      alt="arrow"
+                      alt="Submit reservation"
                     />
-                  </button>
+                  </Button>
                 </Form.Item>
               </Row>
             </Form>

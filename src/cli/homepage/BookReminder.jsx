@@ -2,6 +2,7 @@ import React from "react";
 import { PrimaryButton, SectionContainer } from "../../styles";
 import Image from "../../assets/cropped_car.png";
 import styled from "styled-components";
+import { Link } from "react-router-dom";
 
 const Content = styled.section`
   display: flex;
@@ -34,6 +35,10 @@ const Content = styled.section`
       /* width: 30%; */
     }
   }
+
+  a {
+    text-decoration: none;
+  }
 `;
 
 function BookReminder() {
@@ -55,12 +60,13 @@ function BookReminder() {
             vehicles, and on-time pickups for airport transfers, city rides, and
             business travel.
           </p>
+          <Link className="button-link" to="/#services">
+            <PrimaryButton>
+              <img src="/icons/white_arrow.svg" alt="arrow"></img>
 
-          <PrimaryButton>
-            <img src="/icons/white_arrow.svg" alt="arrow"></img>
-
-            <span>Book now</span>
-          </PrimaryButton>
+              <span>Book now</span>
+            </PrimaryButton>
+          </Link>
         </div>
         <img className="car" src={Image} alt="" />
       </Content>

@@ -2,6 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import { PrimaryButton } from "../../styles";
 import Image from "../../assets/homepage_about.png";
+import { Link } from "react-router-dom";
 
 const Container = styled.section`
   width: 100%;
@@ -15,6 +16,10 @@ const Container = styled.section`
     font-size: clamp(28px, 4vw, 70px);
     margin: 0px 0px 20px 0px;
     line-height: 110%;
+  }
+
+  a {
+    text-decoration: none;
   }
 
   .paragraphs {
@@ -49,9 +54,11 @@ function About() {
             ornare.
           </p>
         </div>
-        <PrimaryButton>
-          <span>Get to know us</span>
-        </PrimaryButton>
+        <Link to="/about">
+          <PrimaryButton>
+            <span>Get to know us</span>
+          </PrimaryButton>
+        </Link>
       </div>
       <img src={Image} alt="Seixal from drone perspective"></img>
     </Container>

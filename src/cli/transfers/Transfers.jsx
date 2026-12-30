@@ -7,6 +7,7 @@ import Faq from "../common/Faq";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchTransfers } from "../../redux/redux-modules/transfer/actions";
 import TransferModalForm from "./TransferModalForm";
+import { createTransferReservation } from "../../redux/redux-modules/reservation/actions";
 
 const CustomTransferContainer = styled.section`
   display: flex;
@@ -140,6 +141,9 @@ function Transfers() {
   const dispatch = useDispatch();
   const transfers = useSelector((state) => state.transfer.data);
   const [openModal, setOpenModal] = useState({ id: null });
+  const customTransferId = transfers?.find(
+    (transfer) => transfer.is_custom === true,
+  )?.activity_id;
 
   useEffect(() => {
     dispatch(fetchTransfers());
@@ -196,7 +200,7 @@ function Transfers() {
         <h2>Transfers with Incomparable flexibility</h2>
         <CustomTransferContainer>
           {transfers
-            .filter((transfer) => transfer.type != "airport")
+            .filter((transfer) => transfer.type == "tour")
             .map((transfer) => (
               <div className="transfer-container" id={transfer.id}>
                 <img
@@ -225,7 +229,10 @@ function Transfers() {
             ))}
         </CustomTransferContainer>
 
-        <TransferForm />
+        <TransferForm
+          customTransferId={customTransferId}
+          onSubmit={(payload) => dispatch(createTransferReservation(payload))}
+        />
 
         <Faq />
       </SectionContainer>

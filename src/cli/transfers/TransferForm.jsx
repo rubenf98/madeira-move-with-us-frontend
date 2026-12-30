@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import styled from "styled-components";
-import { colors, PrimaryButton, SectionContainer } from "../../styles";
+import dayjs from "dayjs";
+import PhoneInput from "antd-phone-input";
+import { colors, SectionContainer } from "../../styles";
 import {
   Button,
   Row,
@@ -9,14 +11,13 @@ import {
   Input,
   Space,
   Select,
-  InputNumber,
   DatePicker,
-  TimePicker,
+  message,
 } from "antd";
 
 const Container = styled(SectionContainer)`
   position: relative;
-  padding: 50px 0px 0px 0px;
+  padding: 50px 0 0;
   box-sizing: border-box;
   background-color: ${colors.lightPrimary};
   box-shadow: 0 0 0 100vmax ${colors.lightPrimary};
@@ -35,30 +36,7 @@ const Contact = styled.div`
 
   p {
     font-size: clamp(16px, 2vw, 22px);
-    margin-bottom: 0px;
-  }
-
-  button {
-    border-radius: 12px;
-    color: ${colors.primary};
-    background-color: ${colors.lightPrimary};
-
-    box-sizing: border-box;
-    font-weight: bold;
-    border: 2px solid ${colors.primary};
-    padding: 10px 20px;
-    box-shadow: 0px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    font-size: clamp(16px, 3vw, 18px);
-    font-weight: bold;
-
-    img {
-      height: 20px;
-    }
+    margin-bottom: 0;
   }
 `;
 
@@ -72,197 +50,265 @@ export const FormContainer = styled.section`
   h3 {
     font-size: clamp(28px, 3vw, 50px);
     text-align: center;
+    margin-bottom: 35px;
   }
 
-  button {
-    border: 0px;
-    background-color: transparent;
-    box-shadow: 0px;
+  .submit-button {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
     cursor: pointer;
+    height: 45px;
 
     img {
       height: 100%;
     }
   }
+
+  @media (max-width: 768px) {
+    padding: 30px 20px;
+    margin-top: 50px;
+  }
 `;
 
-const PhoneInput = ({ id, value = {}, onChange }) => {
-  const [prefix, setPrefix] = useState("86");
-  const [phone, setPhone] = useState("");
-  const triggerChange = (changedValue) => {
-    onChange?.({ ...value, ...changedValue });
-  };
-  const onPrefixChange = (newPrefix) => {
-    if (!("prefix" in value)) {
-      setPrefix(newPrefix);
-    }
-    triggerChange({ prefix: newPrefix });
-  };
-  const onPhoneChange = (e) => {
-    const newPhone = e.target.value;
-    if (!("phone" in value)) {
-      setPhone(newPhone);
-    }
-    triggerChange({ phone: newPhone });
-  };
-  return (
-    <span id={id}>
-      <Space.Compact block>
-        <Select
-          value={value.prefix || prefix}
-          onChange={onPrefixChange}
-          style={{ width: 100 }}
-          options={[
-            { label: "+86", value: "86" },
-            { label: "+351", value: "351" },
-          ]}
-        />
-        <Input
-          value={value.phone || phone}
-          onChange={onPhoneChange}
-          style={{ width: "100%" }}
-        />
-      </Space.Compact>
-    </span>
-  );
-};
-function TransferForm() {
-  const onFinish = (values) => {
-    console.log("Success:", values);
-  };
-  const onFinishFailed = (errorInfo) => {
-    console.log("Failed:", errorInfo);
+const passengerOptions = [
+  { label: "1–4 passengers", value: 4 },
+  { label: "5–8 passengers", value: 8 },
+  { label: "+8 passengers", value: 9 },
+];
+
+const timeOptions = Array.from({ length: 96 }, (_, index) => {
+  const hours = String(Math.floor(index / 4)).padStart(2, "0");
+  const minutes = String((index % 4) * 15).padStart(2, "0");
+  const time = `${hours}:${minutes}`;
+
+  return { label: time, value: time };
+});
+
+function TransferForm({ onSubmit, customTransferId }) {
+  const [form] = Form.useForm();
+  const [submitting, setSubmitting] = useState(false);
+
+  const disabledDate = (current) => {
+    return current && !current.isAfter(dayjs(), "day");
   };
 
-  const timeOptions = Array.from({ length: 96 }, (_, i) => {
-    const hours = String(Math.floor(i / 4)).padStart(2, "0");
-    const minutes = String((i % 4) * 15).padStart(2, "0");
-    const time = `${hours}:${minutes}`;
+  const handleFinish = async (values) => {
+    if (!onSubmit) {
+      message.error("Transfer submission is not configured.");
+      return;
+    }
 
-    return { label: time, value: time };
-  });
+    const payload = {
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      pickup: values.pickup.trim(),
+      destination: values.destination.trim(),
+      passengers: values.passengers,
+      date: values.date.format("YYYY-MM-DD"),
+      time: values.time,
+      activity_id: customTransferId,
+    };
+
+    try {
+      setSubmitting(true);
+
+      await onSubmit(payload);
+
+      message.success("Your custom transfer request has been submitted!");
+
+      form.resetFields();
+      form.setFieldsValue({
+        phone: { countryCode: 351 },
+      });
+    } catch (error) {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <Container>
       <Contact>
         <div>
           <h3>Other destinations?</h3>
-          <p>Talk with us for custom transfers anywhere on the island</p>
+          <p>Talk with us for custom transfers anywhere on the island.</p>
         </div>
       </Contact>
 
       <FormContainer>
-        <h3>Reserve your transfer Today</h3>
+        <h3>Request your custom transfer</h3>
 
         <Form
-          onFinish={onFinish}
-          onFinishFailed={onFinishFailed}
+          form={form}
+          onFinish={handleFinish}
           initialValues={{
-            phone: { prefix: "351" },
-            time: "09:00",
+            phone: { countryCode: 351 },
           }}
-          variant="outlined"
           layout="vertical"
+          requiredMark="optional"
         >
-          <Row gutter={16}>
-            <Col span={8}>
+          <Row gutter={[16, 8]}>
+            <Col xs={24} md={12} lg={8}>
               <Form.Item
                 label="Name"
                 name="name"
-                rules={[{ required: true, message: "Please input your name!" }]}
+                rules={[{ required: true, message: "Please enter your name." }]}
               >
-                <Input />
+                <Input size="large" placeholder="Your name" />
               </Form.Item>
             </Col>
-            <Col span={8}>
+
+            <Col xs={24} md={12} lg={8}>
               <Form.Item
                 label="Email"
                 name="email"
                 rules={[
-                  { required: true, message: "Please input your email!" },
+                  { required: true, message: "Please enter your email." },
+                  { type: "email", message: "Please enter a valid email." },
                 ]}
               >
-                <Input type="email" />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item
-                name="phone"
-                label="Phone Number"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please input your phone number!",
-                  },
-                ]}
-              >
-                <PhoneInput />
+                <Input size="large" placeholder="Your email address" />
               </Form.Item>
             </Col>
 
-            <Col span={8}>
+            <Col xs={24} md={12} lg={8}>
               <Form.Item
-                label="Pickup Address"
+                label="Phone number"
+                name="phone"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter your phone number.",
+                  },
+                ]}
+              >
+                <PhoneInput
+                  size="large"
+                  distinct={false}
+                  enableSearch
+                  placeholder="Your phone number"
+                />
+              </Form.Item>
+            </Col>
+
+            <Col xs={24} md={12} lg={8}>
+              <Form.Item
+                label="Pickup address"
                 name="pickup"
                 rules={[
                   {
                     required: true,
-                    message: "Please input your pickup address!",
+                    whitespace: true,
+                    message: "Please enter your pickup address.",
                   },
                 ]}
               >
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item
-                label="Destination Address"
-                name="destination"
-                rules={[{ required: true, message: "Please input your name!" }]}
-              >
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item
-                label="Number Of Passengers"
-                name="passengers"
-                rules={[{ required: true, message: "Please input your name!" }]}
-              >
-                <InputNumber min={1} style={{ width: "100%" }} />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item
-                label="Transfer Date"
-                name="date"
-                rules={[{ required: true, message: "Please input your name!" }]}
-              >
-                <DatePicker style={{ width: "100%" }} />
+                <Input
+                  size="large"
+                  placeholder="Where should we pick you up?"
+                />
               </Form.Item>
             </Col>
 
-            <Col span={8}>
+            <Col xs={24} md={12} lg={8}>
               <Form.Item
-                label="Transfer Time"
-                name="time"
-                rules={[{ required: true, message: "Please input your name!" }]}
+                label="Destination address"
+                name="destination"
+                rules={[
+                  {
+                    required: true,
+                    whitespace: true,
+                    message: "Please enter your destination.",
+                  },
+                ]}
               >
-                <Select options={timeOptions} style={{ width: "100%" }} />
+                <Input size="large" placeholder="Where would you like to go?" />
+              </Form.Item>
+            </Col>
+
+            <Col xs={24} md={12} lg={8}>
+              <Form.Item
+                label="Number of passengers"
+                name="passengers"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select the passenger range.",
+                  },
+                ]}
+              >
+                <Select
+                  size="large"
+                  options={passengerOptions}
+                  placeholder="Select passenger range"
+                />
+              </Form.Item>
+            </Col>
+
+            <Col xs={24} md={12} lg={8}>
+              <Form.Item
+                label="Transfer date"
+                name="date"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select your transfer date.",
+                  },
+                ]}
+              >
+                <DatePicker
+                  size="large"
+                  style={{ width: "100%" }}
+                  format="DD/MM/YYYY"
+                  disabledDate={disabledDate}
+                  placeholder="Select date"
+                />
+              </Form.Item>
+            </Col>
+
+            <Col xs={24} md={12} lg={8}>
+              <Form.Item
+                label="Preferred transfer time"
+                name="time"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select your preferred time.",
+                  },
+                ]}
+              >
+                <Select
+                  size="large"
+                  options={timeOptions}
+                  showSearch
+                  optionFilterProp="label"
+                  placeholder="Select time"
+                />
               </Form.Item>
             </Col>
           </Row>
 
           <Row justify="end">
-            <Form.Item label={null}>
-              <button htmlType="submit">
-                <img
-                  className="arrow"
-                  src="/icons/primary_arrow.svg"
-                  alt="arrow"
-                />
-              </button>
-            </Form.Item>
+            <Col>
+              <Form.Item style={{ marginBottom: 0 }}>
+                <Button
+                  htmlType="submit"
+                  loading={submitting}
+                  className="submit-button"
+                  aria-label="Submit custom transfer request"
+                >
+                  <img src="/icons/primary_arrow.svg" alt="" />
+                </Button>
+              </Form.Item>
+            </Col>
           </Row>
         </Form>
       </FormContainer>

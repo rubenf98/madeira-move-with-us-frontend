@@ -74,6 +74,10 @@ const Container = styled.section`
       text-transform: uppercase;
     }
   }
+
+  .button-link {
+    text-decoration: none;
+  }
 `;
 
 const BREADCRUMB_DICTIONARY = {
@@ -138,9 +142,11 @@ function Navbar() {
           <Link to="/services/experiences">experiences</Link>
           <Link to="/contact">CONTACT</Link>
         </div>
-        <PrimaryButton>
-          <span>Book now</span>
-        </PrimaryButton>
+        <Link className="button-link" to="/#services">
+          <PrimaryButton>
+            <span>Book now</span>
+          </PrimaryButton>
+        </Link>
       </div>
       {!isHome && (
         <div className="content breadcrumbs">

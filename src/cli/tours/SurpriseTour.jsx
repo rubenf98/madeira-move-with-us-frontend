@@ -1,5 +1,5 @@
 import { Input, Modal, Divider } from "antd";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 const { TextArea } = Input;
 import background from "../../assets/header.png";
@@ -40,7 +40,19 @@ const Container = styled.div`
   }
 `;
 
-function SurpriseTour() {
+function SurpriseTour({ data, setData }) {
+  const [places, setPlaces] = useState(data.requested_places || "");
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setData((prev) => ({
+        ...prev,
+        interests: places,
+      }));
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [places]);
   return (
     <Container>
       <div className="image-container">
@@ -55,7 +67,9 @@ function SurpriseTour() {
         </p>
 
         <TextArea
-          rows={4}
+          value={places}
+          onChange={(e) => setPlaces(e.target.value)}
+          rows={5}
           placeholder="Talk about what you expect and want from your trip. Tell us what you like and we'll build a tour for you."
         />
       </div>

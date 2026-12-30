@@ -16,7 +16,8 @@ export const text = {
         address: "Morada de Recolha",
         passengers: "Número de Passageiros",
         date: "Data do Passeio",
-        time: "Hora do Passeio"
+        time: "Hora do Passeio",
+        child_seats: "Cadeira de criança"
     },
     contact: "Precisa de ajuda?",
     details: {

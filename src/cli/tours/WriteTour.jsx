@@ -1,5 +1,5 @@
 import { Input, Modal, Divider } from "antd";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 const { TextArea } = Input;
 
@@ -31,15 +31,30 @@ const Container = styled.div`
   }
 `;
 
-function WriteTour() {
+function WriteTour({ data, setData }) {
+  const [places, setPlaces] = useState(data.requested_places || "");
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setData((prev) => ({
+        ...prev,
+        requested_places: places,
+      }));
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [places]);
+
   return (
     <Container>
       <div className="textarea-container">
         <p>Where would you like to go?</p>
         <TextArea
-          rows={4}
+          value={places}
+          onChange={(e) => setPlaces(e.target.value)}
+          rows={5}
           placeholder="List place you'd like to visit. e.g. Pico do Arieiro, Porto Moniz, Fanal Forest..."
-          maxLength={6}
+          maxLength={500}
         />
       </div>
 

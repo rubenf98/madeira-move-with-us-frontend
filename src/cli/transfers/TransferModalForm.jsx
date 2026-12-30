@@ -1,20 +1,28 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { colors, PrimaryButton, SectionContainer } from "../../styles";
+import PhoneInput from "antd-phone-input";
+import { colors, PrimaryButton } from "../../styles";
 import {
   Modal,
   Row,
   Col,
   Form,
   Input,
-  Space,
   Select,
-  InputNumber,
+  message,
   DatePicker,
   Radio,
   Checkbox,
   Divider,
 } from "antd";
+import { createTransferReservation } from "../../redux/redux-modules/reservation/actions";
+import { useDispatch } from "react-redux";
+
+const passengersDictionary = {
+  4: "1-4",
+  8: "5-8",
+  9: "+8",
+};
 
 const { TextArea } = Input;
 
@@ -142,6 +150,17 @@ const FormContainer = styled.section`
     line-height: 1.5;
   }
 
+  .availability-notice {
+    background: #fff8e6;
+    border: 1px solid #ffe2a8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    color: #8a5a00;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
   @media (max-width: 600px) {
     .booking-footer {
       flex-direction: column;
@@ -149,6 +168,7 @@ const FormContainer = styled.section`
     }
   }
 `;
+
 const BookingModal = styled(Modal)`
   .ant-modal-container {
     padding: 32px;
@@ -229,6 +249,7 @@ const BookingModal = styled(Modal)`
       color: #777;
       font-size: 14px;
       margin: 0;
+      line-height: 1.6;
     }
   }
 
@@ -242,59 +263,24 @@ const BookingModal = styled(Modal)`
     }
   }
 `;
-const PhoneInput = ({ id, value = {}, onChange }) => {
-  const [prefix, setPrefix] = useState("86");
-  const [phone, setPhone] = useState("");
-  const triggerChange = (changedValue) => {
-    onChange?.({ ...value, ...changedValue });
-  };
-  const onPrefixChange = (newPrefix) => {
-    if (!("prefix" in value)) {
-      setPrefix(newPrefix);
-    }
-    triggerChange({ prefix: newPrefix });
-  };
-  const onPhoneChange = (e) => {
-    const newPhone = e.target.value;
-    if (!("phone" in value)) {
-      setPhone(newPhone);
-    }
-    triggerChange({ phone: newPhone });
-  };
-  return (
-    <span id={id}>
-      <Space.Compact block>
-        <Select
-          value={value.prefix || prefix}
-          onChange={onPrefixChange}
-          style={{ width: 100 }}
-          options={[
-            { label: "+86", value: "86" },
-            { label: "+351", value: "351" },
-          ]}
-        />
-        <Input
-          value={value.phone || phone}
-          onChange={onPhoneChange}
-          style={{ width: "100%" }}
-        />
-      </Space.Compact>
-    </span>
-  );
-};
 
 function TransferModalForm(props) {
   const { current } = props;
+  const dispatch = useDispatch();
   const [form] = Form.useForm();
 
   const isAirport = current?.type === "airport";
   const isTour = current?.type === "tour";
+
   const [direction, setDirection] = useState("from_airport");
+
   const hasReturn = Form.useWatch("has_return", form);
   const transferDate = Form.useWatch("date", form);
   const passengers = Form.useWatch("passengers", form);
   const transferTime = Form.useWatch("time", form);
   const returnTime = Form.useWatch("return_time", form);
+
+  const isOverEightPassengers = passengers === 9;
 
   const AIRPORT_ADDRESS = "Madeira Airport (FNC)";
 
@@ -311,16 +297,34 @@ function TransferModalForm(props) {
         destination: direction === "to_airport" ? AIRPORT_ADDRESS : "",
       });
     }
-  }, [direction, isAirport, form, isTour]);
+  }, [direction, isAirport, form, isTour, current]);
 
-  const onFinish = (values) => {
+  const onFinish = async (values) => {
     const data = {
       ...values,
+      passengers: values.passengers,
       return_pickup: values.has_return ? values.destination : null,
       return_destination: values.has_return ? values.pickup : null,
+      activity_id: current.activity_id,
     };
 
-    console.log("Success:", data);
+    try {
+      await dispatch(createTransferReservation(data));
+
+      message.success(
+        values.passengers === 9
+          ? "Your request has been submitted. We will contact you to confirm availability."
+          : "Reservation created successfully!",
+      );
+
+      form.resetFields();
+      setDirection("from_airport");
+      props.setOpenModal({ id: null });
+    } catch (error) {
+      message.error(
+        error?.message || "Something went wrong. Please try again.",
+      );
+    }
   };
 
   const onFinishFailed = (errorInfo) => {
@@ -346,38 +350,37 @@ function TransferModalForm(props) {
 
       if (!matchesPassengers) return false;
 
-      // Pricing without time restrictions
       if (!item.start_time && !item.end_time) return true;
 
       const startTime = item.start_time.slice(0, 5);
       const endTime = item.end_time.slice(0, 5);
 
-      // Time range within the same day
       if (startTime <= endTime) {
         return selectedTime >= startTime && selectedTime <= endTime;
       }
 
-      // Time range crossing midnight
       return selectedTime >= startTime || selectedTime <= endTime;
     });
 
     return price ? Number(price.price) : null;
   };
 
-  const outboundPrice = getTransferPrice(
-    current?.prices,
-    passengers,
-    transferTime,
-  );
+  const outboundPrice = isOverEightPassengers
+    ? null
+    : getTransferPrice(current?.prices, passengers, transferTime);
 
   const returnPrice = hasReturn
-    ? getTransferPrice(current?.prices, passengers, returnTime)
+    ? isOverEightPassengers
+      ? null
+      : getTransferPrice(current?.prices, passengers, returnTime)
     : 0;
 
   const totalPrice =
     outboundPrice !== null && returnPrice !== null
-      ? (outboundPrice + returnPrice) * passengers
+      ? outboundPrice + returnPrice
       : null;
+
+  const canSubmit = isOverEightPassengers || totalPrice !== null;
 
   return (
     <BookingModal
@@ -427,6 +430,7 @@ function TransferModalForm(props) {
                 <Input />
               </Form.Item>
             </Col>
+
             <Col span={12}>
               <Form.Item
                 label="Email"
@@ -438,6 +442,7 @@ function TransferModalForm(props) {
                 <Input type="email" />
               </Form.Item>
             </Col>
+
             <Col span={12}>
               <Form.Item
                 name="phone"
@@ -449,28 +454,27 @@ function TransferModalForm(props) {
                   },
                 ]}
               >
-                <PhoneInput />
+                <PhoneInput distinct={false} enableSearch />
               </Form.Item>
             </Col>
-
             <Col span={12}>
               <Form.Item
                 label="Number Of Passengers"
                 name="passengers"
-                rules={[{ required: true, message: "Please input your name!" }]}
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select the number of passengers!",
+                  },
+                ]}
               >
                 <Select
-                  options={[
-                    { label: 1, value: 1 },
-                    { label: 2, value: 2 },
-                    { label: 3, value: 3 },
-                    { label: 4, value: 4 },
-                    { label: 5, value: 5 },
-                    { label: 6, value: 6 },
-                    { label: 7, value: 7 },
-                    { label: 8, value: 8 },
-                  ]}
                   style={{ width: "100%" }}
+                  options={[
+                    { label: "1-4", value: 4 },
+                    { label: "5-8", value: 8 },
+                    { label: "+8 (subject to availability)", value: 9 },
+                  ]}
                 />
               </Form.Item>
             </Col>
@@ -510,7 +514,7 @@ function TransferModalForm(props) {
               >
                 <Input
                   placeholder="Enter pickup address"
-                  disabled={isAirport && direction === "from_airport"}
+                  readOnly={isAirport && direction === "from_airport"}
                 />
               </Form.Item>
             </Col>
@@ -528,7 +532,7 @@ function TransferModalForm(props) {
               >
                 <Input
                   placeholder="Enter destination address"
-                  disabled={isAirport ? direction === "to_airport" : isTour}
+                  readOnly={isAirport ? direction === "to_airport" : isTour}
                 />
               </Form.Item>
             </Col>
@@ -565,7 +569,12 @@ function TransferModalForm(props) {
               <Form.Item
                 label="Transfer Date"
                 name="date"
-                rules={[{ required: true, message: "Please input your name!" }]}
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select your transfer date!",
+                  },
+                ]}
               >
                 <DatePicker style={{ width: "100%" }} />
               </Form.Item>
@@ -575,7 +584,12 @@ function TransferModalForm(props) {
               <Form.Item
                 label="Transfer Time"
                 name="time"
-                rules={[{ required: true, message: "Please input your name!" }]}
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select your transfer time!",
+                  },
+                ]}
               >
                 <Select options={timeOptions} style={{ width: "100%" }} />
               </Form.Item>
@@ -609,6 +623,7 @@ function TransferModalForm(props) {
                     </Form.Item>
                   </Col>
                 )}
+
                 <Col span={12}>
                   <Form.Item
                     label="Return Time"
@@ -647,11 +662,24 @@ function TransferModalForm(props) {
           <div className="price-summary">
             <h4>Booking Summary</h4>
 
-            {totalPrice !== null ? (
+            {isOverEightPassengers ? (
               <>
                 <div className="price-row">
                   <span>Passengers</span>
-                  <span>{passengers}</span>
+                  <strong>More than 8</strong>
+                </div>
+
+                <p className="price-unavailable">
+                  This request is subject to availability. No price is displayed
+                  at this stage. We will contact you to confirm availability and
+                  provide a quotation.
+                </p>
+              </>
+            ) : totalPrice !== null ? (
+              <>
+                <div className="price-row">
+                  <span>Passengers</span>
+                  <span>{passengersDictionary[passengers]}</span>
                 </div>
 
                 <div className="price-row">
@@ -660,7 +688,7 @@ function TransferModalForm(props) {
                     <small>{transferTime}</small>
                   </div>
 
-                  <strong>{(outboundPrice * passengers).toFixed(2)} €</strong>
+                  <strong>{outboundPrice.toFixed(2)} €</strong>
                 </div>
 
                 {hasReturn && (
@@ -670,7 +698,7 @@ function TransferModalForm(props) {
                       <small>{returnTime}</small>
                     </div>
 
-                    <strong>{(returnPrice * passengers).toFixed(2)} €</strong>
+                    <strong>{returnPrice.toFixed(2)} €</strong>
                   </div>
                 )}
 
@@ -694,9 +722,24 @@ function TransferModalForm(props) {
             )}
           </div>
 
+          {isOverEightPassengers && (
+            <Col span={24}>
+              <div className="availability-notice">
+                <strong>Subject to availability.</strong> Transfers for more
+                than 8 passengers require availability confirmation. We will
+                contact you to confirm whether we can accommodate your group and
+                provide the applicable price.
+              </div>
+            </Col>
+          )}
+
           <div className="booking-footer">
-            <PrimaryButton type="submit" disabled={totalPrice === null}>
-              <span>Confirm Booking</span>
+            <PrimaryButton type="submit" disabled={!canSubmit}>
+              <span>
+                {isOverEightPassengers
+                  ? "Request Availability"
+                  : "Confirm Booking"}
+              </span>
             </PrimaryButton>
           </div>
         </Form>

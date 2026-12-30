@@ -1,6 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 import { colors, SectionContainer } from "../../styles";
+import { Link } from "react-router-dom";
 
 const Container = styled(SectionContainer)`
   background-image: url("/line_background.svg");
@@ -55,7 +56,11 @@ function CallToAction({
   isSection,
   title = "Ready to roll?",
   text = "Your adventure awaits",
-  callToAction = <button>Book now</button>,
+  callToAction = (
+    <Link className="button-link" to="/#services">
+      <button>Book now</button>
+    </Link>
+  ),
 }) {
   return (
     <Container style={{ margin: isSection ? "150px 0px" : "50px 0px" }}>

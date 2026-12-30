@@ -78,12 +78,23 @@ const ToursContainer = styled.section`
 
 function Tours() {
   const [openModal, setOpenModal] = useState(false);
+  const [customTourId, setCustomTourId] = useState(undefined);
   const dispatch = useDispatch();
   const tours = useSelector((state) => state.tour.data);
 
   useEffect(() => {
     dispatch(fetchTours());
   }, [dispatch]);
+
+  const handleCustomTour = (id) => {
+    setCustomTourId(id);
+    setOpenModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+    setCustomTourId(undefined);
+  };
 
   return (
     <div>
@@ -96,13 +107,17 @@ function Tours() {
         ]}
       />
 
-      <CustomTourModal open={openModal} setOpenModal={setOpenModal} />
+      <CustomTourModal
+        id={customTourId}
+        open={openModal}
+        setOpenModal={handleCloseModal}
+      />
 
       <SectionContainer style={{ marginTop: "50px" }}>
         <h2>Discover Madeira at your own rythim</h2>
         <ToursContainer>
           {tours.map((transfer) => (
-            <div className="transfer-container" id={transfer.id}>
+            <div className="transfer-container" key={transfer.id}>
               <img
                 className="main-image"
                 src={transfer.image}
@@ -120,7 +135,9 @@ function Tours() {
                   )}
                   <div></div>
                   {transfer.is_custom ? (
-                    <button onClick={() => setOpenModal(true)}>
+                    <button
+                      onClick={() => handleCustomTour(transfer.activity_id)}
+                    >
                       <img
                         className="arrow"
                         src="/icons/primary_arrow.svg"

@@ -111,8 +111,17 @@ function LocationPicker({ positions, setPositions }) {
   );
 }
 
-function MapComponent() {
+function MapComponent({ setData }) {
   const [positions, setPositions] = useState([]);
+
+  useEffect(() => {
+    if (positions.length) {
+      setData((prev) => ({
+        ...prev,
+        map_locations: positions,
+      }));
+    }
+  }, [positions]);
 
   return (
     <MapContainer

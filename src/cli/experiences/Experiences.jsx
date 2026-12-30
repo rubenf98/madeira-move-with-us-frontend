@@ -1,22 +1,28 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ServiceHeader from "../common/ServiceHeader";
-import { colors, SectionContainer } from "../../styles";
+import { colors, PrimaryButton, SectionContainer } from "../../styles";
 import styled from "styled-components";
 import Faq from "../common/Faq";
 import Reviews from "../homepage/Reviews";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchExperiences } from "../../redux/redux-modules/experience/actions";
+import { Link } from "react-router-dom";
+import CustomExperienceModal from "./CustomExperienceModal";
 
 const ToursContainer = styled.section`
   display: flex;
   justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 50px;
   margin-top: 50px;
 
   .transfer-container {
-    width: calc(33% - 50px);
+    width: calc(33% - 29px);
     align-items: stretch;
-    flex: 1;
     display: flex;
     flex-direction: column;
+    box-shadow: 0px 16px 32px 0px rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
 
     .main-image {
       width: 100%;
@@ -31,9 +37,13 @@ const ToursContainer = styled.section`
       padding: 20px;
       box-sizing: border-box;
       background-color: white;
-      box-shadow: 0px 16px 32px 0px rgba(0, 0, 0, 0.3);
       border-bottom-left-radius: 20px;
       border-bottom-right-radius: 20px;
+
+      h4 {
+        font-size: clamp(18px, 2vw, 28px);
+        margin: 10px 0px;
+      }
 
       .footer {
         display: flex;
@@ -55,37 +65,46 @@ const ToursContainer = styled.section`
             margin-bottom: 2px;
           }
         }
-
-        button {
-          background-color: transparent;
-          border: 0px;
-          cursor: pointer;
-        }
       }
     }
   }
+
+  .custom {
+    background-color: #e4f5e8 !important;
+  }
+
+  .custom-image {
+    object-fit: contain !important;
+    background-color: #e4f5e8 !important;
+  }
 `;
 
-const tours = [
-  {
-    id: 1,
-    image: "/Rectangle 19.png",
-    title: "Santana West Tour",
-    price: 150,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. ",
-  },
-  {
-    id: 2,
-    image: "/Rectangle 19.png",
-    title: "Porto Moniz East Tour",
-    price: 160,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris. ",
-  },
-];
+const Button = styled.button`
+  background-color: transparent;
+  border: 0px;
+  cursor: pointer;
+`;
 
 function Experiences() {
+  const [openModal, setOpenModal] = useState(false);
+  const [customId, setCustomId] = useState(undefined);
+  const dispatch = useDispatch();
+  const experiences = useSelector((state) => state.experience.data);
+
+  useEffect(() => {
+    dispatch(fetchExperiences());
+  }, [dispatch]);
+
+  const handleCustomExperience = (id) => {
+    setCustomId(id);
+    setOpenModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+    setCustomId(undefined);
+  };
+
   return (
     <div>
       <ServiceHeader
@@ -97,60 +116,99 @@ function Experiences() {
         ]}
       />
 
+      <CustomExperienceModal
+        id={customId}
+        open={openModal}
+        setOpenModal={handleCloseModal}
+      />
+
       <SectionContainer style={{ marginTop: "50px" }}>
-        <h2>Enjoy Madeira’s nature activities without worries</h2>
-        <p>
-          We will take you to the best nature spots and pick you up when you're
-          done. No hassle, just enjoy the best of Madeira Island
-        </p>
+        <h2>Sunrise and sunset esperiences</h2>
         <ToursContainer>
-          {tours.map((transfer) => (
-            <div className="transfer-container" id={transfer.id}>
-              <img
-                className="main-image"
-                src={transfer.image}
-                alt={transfer.title}
-              />
-              <div className="content">
-                <h4>{transfer.title}</h4>
-                <p>{transfer.description}</p>
-                <div className="footer">
-                  <div className="price">
-                    <span>from</span>
-                    {transfer.price}€
+          {experiences
+            .filter((transfer) => transfer.type === "experience")
+            .map((transfer) => (
+              <div className="transfer-container" id={transfer.id}>
+                <img
+                  className="main-image"
+                  src={transfer.image}
+                  alt={transfer.name}
+                />
+                <div className="content">
+                  <h4>{transfer.name}</h4>
+                  <p>{transfer.description}</p>
+                  <div className="footer">
+                    <div className="price">
+                      <span>from</span>
+                      {transfer.base_price}€
+                    </div>
+                    <Link to={"/services/experiences/" + transfer.id}>
+                      <Button>
+                        <img
+                          className="arrow"
+                          src="/icons/primary_arrow.svg"
+                          alt="arrow"
+                        />
+                      </Button>
+                    </Link>
                   </div>
-                  <button>
-                    <img
-                      className="arrow"
-                      src="/icons/primary_arrow.svg"
-                      alt="arrow"
-                    />
-                  </button>
                 </div>
               </div>
-            </div>
-          ))}
-          <div className="transfer-container">
-            <img className="main-image" src="/custom_tour.jpg" />
-            <div className="content">
-              <h4>Personalized Itinerary</h4>
-              <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et
-                massa mi. Lorem ipsum dolor sit amet, consectetur adipiscing
-                elit. Ut et massa mi.
-              </p>
-              <div className="footer">
-                <div className="price"></div>
-                <button>
-                  <img
-                    className="arrow"
-                    src="/icons/primary_arrow.svg"
-                    alt="arrow"
-                  />
-                </button>
+            ))}
+        </ToursContainer>
+
+        <h2 style={{ marginTop: "80px" }}>Levada walks</h2>
+        <ToursContainer>
+          {experiences
+            .filter((transfer) => transfer.type === "levada")
+            .map((transfer) => (
+              <div className="transfer-container" id={transfer.id}>
+                <img
+                  className={
+                    "main-image " + (transfer.is_custom ? "custom-image" : "")
+                  }
+                  src={transfer.image}
+                  alt={transfer.name}
+                />
+                <div
+                  className={"content " + (transfer.is_custom ? "custom" : "")}
+                >
+                  <h4>{transfer.name}</h4>
+                  <p>{transfer.description}</p>
+                  <div className="footer">
+                    {!transfer.is_custom && (
+                      <div className="price">
+                        <span>from</span>
+                        {transfer.base_price}€
+                      </div>
+                    )}
+                    {transfer.is_custom ? (
+                      <>
+                        <div></div>
+                        <PrimaryButton
+                          onClick={() =>
+                            handleCustomExperience(transfer.activity_id)
+                          }
+                        >
+                          Request a Quote
+                          <img src="/icons/primary_arrow.svg" alt="" />
+                        </PrimaryButton>
+                      </>
+                    ) : (
+                      <Link to={"/services/experiences/" + transfer.id}>
+                        <Button>
+                          <img
+                            className="arrow"
+                            src="/icons/primary_arrow.svg"
+                            alt="arrow"
+                          />
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            ))}
         </ToursContainer>
 
         <Reviews />

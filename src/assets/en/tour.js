@@ -16,7 +16,8 @@ export const text = {
         address: "Pickup Address",
         passengers: "Number of Passengers",
         date: "Date for the Tour",
-        time: "Time for the Tour"
+        time: "Time for the Tour",
+        child_seats: "Child Seats"
     },
     contact: "Do you need any help?",
     details: {
